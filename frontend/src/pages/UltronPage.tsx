@@ -1123,7 +1123,9 @@ export function UltronPage() {
       // While the setup records your voice the desktop app must not answer it either.
       const listening = streamRef.current || (import.meta.env.VITE_LOCAL_VOICE !== '1' && tourRef.current !== null) ? 1 : 0;
       hudId.current ??= crypto.randomUUID();
-      fetch(`${hub()}/v1/ultron/events?client=hud&listening=${listening}&hud_id=${hudId.current}`, { headers: authHeaders() })
+      const desktopSession = import.meta.env.VITE_LOCAL_VOICE === '1' &&
+        new URLSearchParams(window.location.search).get('app') === '1';
+      fetch(`${hub()}/v1/ultron/events?client=hud&listening=${listening}&hud_id=${hudId.current}&desktop_session=${desktopSession}`, { headers: authHeaders() })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (d?.look === 'humanoid' || d?.look === 'orb') setLookState(d.look);

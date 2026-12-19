@@ -2403,9 +2403,13 @@ def ultron_presence_set(request: Request, body: dict[str, Any]) -> dict[str, Any
     return {"ok": True}
 
 
+_DESKTOP_HUD_HEARTBEAT = 0.0
+
+
 @ultron_router.get("/v1/ultron/events")
 def ultron_events(
-    request: Request, client: str = "hud", listening: bool = False, hud_id: str = ""
+    request: Request, client: str = "hud", listening: bool = False, hud_id: str = "",
+    desktop_session: bool = False,
 ) -> dict[str, Any]:
     """Reminders / morning brief waiting to be spoken. The HUD reports when it
     is listening so the background desktop app pauses its own mic (no double answers)."""
@@ -2414,7 +2418,10 @@ def ultron_events(
 
     from ultron.server import assistant_tools
 
+    global _DESKTOP_HUD_HEARTBEAT
     if client == "hud":
+        if desktop_session and hud_id:
+            _DESKTOP_HUD_HEARTBEAT = _time.monotonic()
         lease = assistant_tools._HUD_LISTENING
         if listening:
             lease.update(at=_time.time(), owner=hud_id)
@@ -2426,6 +2433,9 @@ def ultron_events(
     from ultron.server import pilot_mode, sentinel_mode
 
     return {
+        "desktop_hud_age": (
+            _time.monotonic() - _DESKTOP_HUD_HEARTBEAT if _DESKTOP_HUD_HEARTBEAT else None
+        ),
         "events": assistant_tools.pop_events() if take else [],
         "hud_listening": _time.time() - assistant_tools._HUD_LISTENING["at"] < 8,
         "look": sentinel_mode.look(),

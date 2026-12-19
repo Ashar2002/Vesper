@@ -150,6 +150,7 @@ def _port_open(port: int) -> bool:
 
 
 _CHILDREN: list[subprocess.Popen] = []
+_SHUTDOWN = threading.Event()
 
 
 def _is_ultron(port: int) -> bool:
@@ -256,6 +257,8 @@ def ensure_services() -> None:
             )
         )
     for _ in range(180):
+        if _SHUTDOWN.is_set():
+            return
         if (not _uses_local_omniroute() or _port_open(20128)) and _port_open(port):
             return
         time.sleep(1)
@@ -285,13 +288,26 @@ def stop_server() -> None:
 def stop_services() -> None:
     import psutil
 
+    owned = []
     for p in _CHILDREN:
         try:
-            for c in psutil.Process(p.pid).children(recursive=True):
-                c.terminate()
-            p.terminate()
+            parent = psutil.Process(p.pid)
+            owned.extend(parent.children(recursive=True))
+            owned.append(parent)
         except psutil.Error:
             pass
+    for proc in owned:
+        try:
+            proc.terminate()
+        except psutil.Error:
+            pass
+    _, remaining = psutil.wait_procs(owned, timeout=3)
+    for proc in remaining:
+        try:
+            proc.kill()
+        except psutil.Error:
+            pass
+    _CHILDREN.clear()
 
 
 def set_autostart(on: bool) -> None:
@@ -638,6 +654,11 @@ class Ears:
     def run(self) -> None:
         import sounddevice as sd
 
+        if os.environ.get("ULTRON_LOCAL_CHAT") == "1" and "--open" in sys.argv:
+            while not self.app.done and not self.app.desktop_ready.wait(0.25):
+                pass
+            if self.app.done:
+                return
         wake, stt = self._models()
         log.info("Ears ready")
         voice_id.ensure_model()  # first start: fetch it now, for the voice setup
@@ -889,7 +910,7 @@ def open_hud() -> None:
         user32.SetForegroundWindow(window)
         return True
 
-    if not _HUD_OPEN_LOCK.acquire(blocking=False):
+    if _SHUTDOWN.is_set() or not _HUD_OPEN_LOCK.acquire(blocking=False):
         return
 
     def go():
@@ -897,6 +918,8 @@ def open_hud() -> None:
             if focus_existing():
                 return
             for _ in range(120):
+                if _SHUTDOWN.is_set():
+                    return
                 env = os.environ.get("ULTRON_HUD_PORT", "")
                 ports = [int(env)] if env.isdigit() else range(5173, 5183)
                 port = next((p for p in ports if _is_hud(p)), None)
@@ -906,13 +929,14 @@ def open_hud() -> None:
             else:
                 log.warning("HUD website did not become ready")
                 return
-            if focus_existing():
+            if _SHUTDOWN.is_set() or focus_existing():
                 return
             url = f"http://localhost:{port}/ultron?app=1"
             if EDGE:
                 subprocess.Popen(
                     [str(EDGE), f"--user-data-dir={HOME_DIR / 'browser-profile'}",
-                     "--no-first-run", f"--app={url}", "--window-size=1280,820"],
+                     "--no-first-run", "--disable-background-timer-throttling",
+                     f"--app={url}", "--window-size=1280,820"],
                     creationflags=NOWIN,
                 )
                 for _ in range(32):
@@ -1255,6 +1279,8 @@ class UltronApp:
         self.state = ""
         self.icon = None
         self.done = False
+        self.desktop_ready = threading.Event()
+        self._quit_lock = threading.Lock()
 
     def _image(self, rgb):
         from PIL import Image, ImageDraw
@@ -1287,15 +1313,10 @@ class UltronApp:
     def _events(self) -> None:
         """Speak reminders / morning brief and pause while the HUD listens."""
         vision = False
-        hud_window = 0
         local_window_session = os.environ.get("ULTRON_LOCAL_CHAT") == "1" and "--open" in sys.argv
+        startup = time.monotonic()
+        last_contact = startup
         while not self.done:
-            if local_window_session:
-                if hud_window and not ctypes.windll.user32.IsWindow(hud_window):
-                    self.quit(self.icon, None)
-                    return
-                if not hud_window:
-                    hud_window = _hud_window()
             report_state(self.state or "starting")
             if _OPEN_EVENT and _WINDOWS.WaitForSingleObject(_OPEN_EVENT, 0) == 0:
                 open_hud()
@@ -1308,6 +1329,15 @@ class UltronApp:
                 d = httpx.get(
                     f"{API}/v1/ultron/events", params={"client": "desktop"}, timeout=5
                 ).json()
+                last_contact = time.monotonic()
+                if local_window_session:
+                    age = d.get("desktop_hud_age")
+                    if age is not None and age < 12:
+                        self.desktop_ready.set()
+                    elif self.desktop_ready.is_set() or time.monotonic() - startup > 60:
+                        log.info("Workspace closed or failed to connect; ending desktop session")
+                        self.quit(self.icon, None)
+                        return
                 self.hud_listening = bool(d.get("hud_listening"))
                 vision = bool(d.get("vision_on"))
                 float_hud(vision and bool(d.get("vision_mini")))
@@ -1327,7 +1357,10 @@ class UltronApp:
                         if self.icon is not None:
                             self.icon.notify(ev["text"][:250], "Ultron")
             except Exception:
-                pass
+                if local_window_session and time.monotonic() - last_contact > 60:
+                    log.warning("Local workspace service unavailable; ending desktop session")
+                    self.quit(self.icon, None)
+                    return
             # the float and Pilot's pill follow quickly
             time.sleep(1 if vision or self.pilot else 2)
 
@@ -1426,20 +1459,30 @@ class UltronApp:
         save_settings(self.s)
 
     def quit(self, icon, _item) -> None:
-        self.done = True
+        with self._quit_lock:
+            if self.done:
+                return
+            self.done = True
+            _SHUTDOWN.set()
         self.ears.restart.set()
-        self.mouth.stop()
-        if os.environ.get("ULTRON_LOCAL_CHAT") == "1" and (window := _hud_window()):
-            ctypes.windll.user32.PostMessageW(window, 0x0010, 0, 0)  # WM_CLOSE
-        stop_services()
         try:
-            icon.stop()
+            self.mouth.stop()
         except Exception:
-            log.exception("Tray shutdown failed")
+            log.exception("Audio shutdown failed")
+        try:
+            if os.environ.get("ULTRON_LOCAL_CHAT") == "1" and (window := _hud_window()):
+                ctypes.windll.user32.PostMessageW(window, 0x0010, 0, 0)
+            stop_services()
+        finally:
+            if icon is not None:
+                icon.stop()
 
     def _boot(self) -> None:
         self.set_state("starting")
         ensure_services()
+        if self.done:
+            stop_services()
+            return
         if "--open" in sys.argv:
             open_hud()
         # Online as soon as the brain answers; the voice models keep loading in the background.
