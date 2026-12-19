@@ -7,7 +7,27 @@ Vesper is a local voice assistant for Windows. Speak or type in the voice worksp
 
 ## Get started
 
-Follow the [step-by-step Windows setup guide](docs/getting-started/local-windows.md). It covers cloning, installing tools and models, launching Vesper, and troubleshooting. For a coding agent, copy the [one-prompt setup instructions](docs/getting-started/agent-setup.md).
+### Option 1 — Install with an AI coding agent
+
+Using Codex, Claude Code, Cursor, or another agent with Windows terminal access? Copy this prompt into your agent.
+
+```text
+Set up Vesper from https://github.com/Ashar2002/Vesper.git on my Windows PC.
+Use the development branch and a new folder that I choose. Read README.md
+and docs/getting-started/local-windows.md first. Check which prerequisites
+are already installed, then follow the guide for Git, uv, Node.js, Ollama,
+Python 3.12, frontend dependencies, Qwen, Whisper, and the two Phonon voices.
+Ask me before installing system-wide tools or changing system settings.
+Keep models and personal data outside the repository. Do not modify other
+projects or upload my data. Verify Ollama's local API and the Vesper health
+endpoint, launch Start Local Assistant.cmd, and check that the workspace opens.
+Check that quitting closes the tray and desktop session. Ask me to test the
+microphone when needed. Explain any failures and report the local workspace URL.
+```
+
+### Option 2 — Install manually
+
+Follow the [step-by-step Windows setup guide](docs/getting-started/local-windows.md) for cloning, installing tools and models, launching Vesper, and troubleshooting.
 
 ## Using Vesper
 
