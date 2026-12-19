@@ -1,0 +1,175 @@
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+.jv.vesper-workspace {
+  --bg: #0b0c10;
+  --panel: #181921;
+  --raised: #1f212b;
+  --track: #282a36;
+  --line: #272834;
+  --text: #f0eef6;
+  --muted: #9e9cb0;
+  --success: #34d399;
+  --bright: color-mix(in srgb, var(--acc) 50%, #eed5ff);
+  --accent-tint: color-mix(in srgb, var(--acc) 22%, var(--panel));
+  --shadow: 0 20px 44px rgb(0 0 0 / 50%);
+  --mono: "JetBrains Mono Variable", Consolas, monospace;
+  --heading: "Be Vietnam Pro", system-ui, sans-serif;
+  --transcript-width: min(300px, 23vw);
+  --system-width: min(296px, 23vw);
+  background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--acc) 20%, transparent), color-mix(in srgb, var(--bright) 6%, transparent) 32%, transparent 65%), var(--bg);
+  font: 14px/1.5 "Plus Jakarta Sans Variable", "Segoe UI", sans-serif;
+}
+
+.vesper-workspace .jv-grid { display: none; }
+.vesper-workspace .jv-brand { font-family: var(--heading); color: var(--text); letter-spacing: 0; text-shadow: none; }
+.vesper-workspace .jv-stage { padding: 0; }
+.vesper-workspace .jv-top {
+  position: absolute;
+  inset: 16px 16px auto;
+  z-index: 3;
+  padding: 0;
+  gap: 8px;
+  pointer-events: none;
+}
+.vesper-workspace :is(.atelier-identity, .jv-top-right, .atelier-controls, .jv-bar) {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.vesper-workspace :is(.atelier-identity, .jv-top-right) { pointer-events: auto; }
+.vesper-workspace .atelier-identity { gap: 12px; padding: 8px 12px; }
+.vesper-workspace .atelier-identity strong { font: 600 16px/22px var(--heading); letter-spacing: -.1px; }
+.vesper-workspace .atelier-online-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.vesper-workspace .atelier-online-dot[data-online="true"] { background: var(--success); }
+.vesper-workspace .atelier-identity-state { border-left: 1px solid var(--line); padding-left: 12px; color: var(--muted); font: 500 12px/16px var(--mono); white-space: nowrap; }
+.vesper-workspace .jv-top-right { gap: 4px; padding: 4px 8px 4px 12px; }
+.vesper-workspace .jv-clock { flex-direction: row; align-items: center; gap: 8px; margin: 0 4px 0 0; border-right: 1px solid var(--line); padding-right: 12px; font-family: var(--mono); }
+.vesper-workspace .jv-clock span { font-size: 13px; letter-spacing: 0; white-space: nowrap; }
+.vesper-workspace .jv-clock small { font-size: 11px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.vesper-workspace .jv-icon { width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; color: var(--muted); box-shadow: none; }
+.vesper-workspace .jv-icon:hover:not(:disabled) { color: var(--text); background: var(--raised); border-color: var(--line); }
+
+.vesper-workspace :is(.jv-log, .jv-right) {
+  position: absolute;
+  top: 84px;
+  bottom: 120px;
+  z-index: 2;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.vesper-workspace .jv-panel::before, .vesper-workspace .jv-panel::after { display: none; }
+.vesper-workspace .jv-panel h2 { color: var(--text); font: 600 14px/20px "Plus Jakarta Sans Variable", sans-serif; text-transform: none; letter-spacing: 0; }
+.vesper-workspace .jv-log { left: 16px; width: var(--transcript-width); max-height: none; padding: 0; }
+.vesper-workspace .jv-log .jv-fold { flex: none; min-height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); border-radius: 15px 15px 0 0; }
+.vesper-workspace .atelier-transcript-icon { color: var(--bright); }
+.vesper-workspace .jv-log .jv-chev { transform: rotate(90deg); }
+.vesper-workspace .jv-log.jv-folded { bottom: auto; width: auto; border-radius: 999px; }
+.vesper-workspace .jv-log.jv-folded .jv-fold { min-height: 36px; gap: 8px; border: 0; border-radius: inherit; padding: 0 12px; }
+.vesper-workspace .jv-log.jv-folded :is(.jv-chev, .jv-body) { display: none; }
+.vesper-workspace .jv-log .jv-body { margin: 0; }
+.vesper-workspace .jv-log-body { gap: 12px; padding: 12px; }
+.vesper-workspace .jv-line { display: flex; flex-direction: column; gap: 4px; align-self: flex-start; max-width: 90%; font-size: 13px; overflow-wrap: anywhere; }
+.vesper-workspace .jv-line.jv-user { align-self: flex-end; align-items: flex-end; }
+.vesper-workspace .jv-line b { color: var(--muted); font: 600 11px/1.4 "Plus Jakarta Sans Variable", sans-serif; letter-spacing: 0; text-transform: none; }
+.vesper-workspace .jv-line.jv-ultron b { color: var(--bright); }
+.vesper-workspace .atelier-message { padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.vesper-workspace .jv-user .atelier-message { border-color: color-mix(in srgb, var(--acc) 30%, var(--line)); background: var(--accent-tint); }
+.vesper-workspace .jv-hint { font-size: 12px; }
+
+.vesper-workspace .jv-right { right: 16px; width: var(--system-width); display: flex; gap: 0; padding: 0; overflow: auto; mask-image: none; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.vesper-workspace .jv-right[hidden] { display: none; }
+.vesper-workspace .jv-right > .jv-panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.vesper-workspace .jv-right > .jv-panel + .jv-panel { border-top: 1px solid var(--line); }
+.vesper-workspace .jv-right .jv-fold { padding: 12px 16px; min-height: 44px; }
+.vesper-workspace .jv-right :is(.jv-sys, .jv-now) .jv-chev { display: none; }
+.vesper-workspace .jv-right :is(.atelier-system-state, .atelier-activity-count) { margin-left: auto; font: 11px/1.4 var(--mono); color: var(--muted); }
+.vesper-workspace .atelier-system-state[data-online="true"] { color: var(--success); }
+.vesper-workspace .jv-right .jv-body { margin: 0; }
+.vesper-workspace .jv-right .jv-body > div { padding: 0 16px 16px; }
+.vesper-workspace .jv-right .jv-folded .jv-body { display: none; }
+.vesper-workspace .jv-meters { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.vesper-workspace .jv-meter span, .vesper-workspace .jv-sys dt { font: 11px/1.5 "Plus Jakarta Sans Variable", sans-serif; text-transform: none; letter-spacing: 0; }
+.vesper-workspace .jv-meter b, .vesper-workspace .jv-sys dd { font: 11px/1.5 var(--mono); }
+.vesper-workspace .jv-track { background: var(--track); }
+.vesper-workspace .jv-track::before { background: var(--acc); box-shadow: none; }
+.vesper-workspace .jv-meter:first-child .jv-track::before { background: var(--bright); }
+.vesper-workspace .jv-hot .jv-track::before { background: #ffcf6b; }
+.vesper-workspace .jv-sys dl { margin: 12px 0 0; border: 0; padding: 0; }
+.vesper-workspace .jv-now .jv-fold { border-bottom: 1px solid var(--line); }
+.vesper-workspace .jv-right .jv-now .jv-body > div { padding: 12px; }
+.vesper-workspace .jv-feed { max-height: none; }
+.vesper-workspace .jv-feed li { padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.vesper-workspace .jv-feed li.jv-hint { background: none; border: 0; padding: 0 4px; }
+.vesper-workspace .jv-feed b { color: var(--text); font: 600 11px/1.4 var(--heading); text-transform: none; letter-spacing: 0; }
+.vesper-workspace .jv-feed time { font: 10px/1.4 var(--mono); }
+.vesper-workspace .atelier-history { align-self: flex-start; margin: 0 16px 12px; padding: 4px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 11px; }
+.vesper-workspace .atelier-history:hover { color: var(--bright); }
+
+.vesper-workspace .jv-core-wrap { position: absolute; inset: 0; align-items: center; justify-content: center; gap: 0; padding-bottom: 48px; pointer-events: none; }
+.vesper-workspace .jv-core { width: min(420px, 60vh, calc(100vw - var(--transcript-width) - var(--system-width) - 64px)); flex: none; pointer-events: auto; }
+.vesper-workspace .jv-live { position: absolute; top: calc(50% + min(210px, 30vh) - 14px); font-size: 13px; }
+
+.vesper-workspace .atelier-bottom {
+  position: absolute;
+  z-index: 3;
+  bottom: 16px;
+  left: 50%;
+  width: min(620px, calc(100% - 32px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vesper-workspace .atelier-controls { min-height: 34px; gap: 8px; padding: 4px 12px; }
+.vesper-workspace .jv-status { gap: 8px; min-width: 0; font: 500 12px/14px "Plus Jakarta Sans Variable", sans-serif; color: var(--text); text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.vesper-workspace .jv-status span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.vesper-workspace .jv-dot { flex: none; box-shadow: none; background: var(--bright); }
+.vesper-workspace.jv-idle .jv-dot { background: var(--muted); }
+.vesper-workspace .atelier-phases { display: flex; gap: 4px; border-left: 1px solid var(--line); padding-left: 8px; font-size: 12px; }
+.vesper-workspace .atelier-phases span { padding: 2px 7px; border-radius: 999px; color: var(--muted); text-transform: capitalize; }
+.vesper-workspace .atelier-phases [data-active="true"] { background: var(--accent-tint); color: var(--bright); }
+.vesper-workspace .jv-mode-pills { flex-wrap: nowrap; gap: 4px; margin-left: auto; }
+.vesper-workspace .jv-vis-pill { gap: 4px; padding: 2px 8px; border: 1px solid var(--line); background: var(--raised); color: var(--muted); box-shadow: none; letter-spacing: 0; text-transform: none; font: 500 12px/14px "Plus Jakarta Sans Variable", sans-serif; white-space: nowrap; }
+.vesper-workspace .jv-vis-pill svg { width: 14px; height: 14px; }
+.vesper-workspace .jv-vis-pill::after { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.vesper-workspace .jv-vis-pill:hover { color: var(--text); }
+.vesper-workspace .jv-vis-pill[aria-pressed="true"] { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); background: var(--accent-tint); color: var(--bright); }
+.vesper-workspace .jv-vis-pill[aria-pressed="true"]::after { background: var(--success); }
+.vesper-workspace .jv-bar { width: 100%; margin: 0; gap: 8px; padding: 8px; }
+.vesper-workspace .jv-bar:focus-within { border-color: var(--bright); }
+.vesper-workspace .jv-bar input { height: 40px; padding: 0 8px; font: inherit; }
+.vesper-workspace .jv-bar :is(.jv-mic, .jv-icon) { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.vesper-workspace .jv-bar .jv-mic { background: var(--acc); color: white; border: 0; box-shadow: none; }
+.vesper-workspace .jv-bar .jv-icon { background: var(--raised); color: var(--text); border-color: var(--line); }
+.vesper-workspace .jv-bar .jv-icon:disabled { opacity: .65; }
+.vesper-workspace .jv-bar :is(.jv-mic, .jv-icon):hover:not(:disabled) { background: var(--bright); color: var(--bg); }
+
+.vesper-workspace .jv-drawer { background: var(--panel); }
+.vesper-workspace .jv-drawer h2 { color: var(--text); font: 600 16px/1.4 var(--heading); text-transform: none; letter-spacing: 0; }
+.vesper-workspace .jv-drawer :is(input, select, textarea, .jv-reset) { background: var(--raised); border-color: var(--line); }
+.jv.vesper-workspace.jv-vision-full { background: transparent; }
+.vesper-workspace.jv-vision-full :is(.jv-log, .jv-right, .jv-core-wrap) { display: none; }
+.vesper-workspace.jv-vision-full .jv-status { padding: 0; background: none; }
+
+@media (max-width: 720px) {
+  .jv.vesper-workspace { --transcript-width: min(260px, 43vw); --system-width: min(250px, 43vw); }
+  .vesper-workspace :is(.jv-log:not(.jv-folded), .jv-right) { position: absolute; bottom: auto; max-height: 26vh; }
+  .vesper-workspace .jv-log:not(.jv-folded) { height: 26vh; }
+  .vesper-workspace .jv-core-wrap { padding: min(24vh, 130px) 0 0; }
+  .vesper-workspace .jv-core { width: min(64vw, 40vh, 420px); }
+  .vesper-workspace .jv-clock small { display: none; }
+  .vesper-workspace .atelier-phases { display: none; }
+  .vesper-workspace .jv-status { white-space: normal; }
+}
+
+@media (max-width: 430px) {
+  .vesper-workspace .atelier-identity-state, .vesper-workspace .jv-clock { display: none; }
+}
+

@@ -1,0 +1,42 @@
+
+html.vesper-edition {
+  --color-accent: var(--vesper-accent, #8624ff);
+  --color-bg: #11131a;
+  --color-bg-secondary: #171a23;
+  --color-bg-tertiary: #232735;
+  --color-surface: #1b1e29;
+  --color-border: #383d50;
+  --color-text: #eff1fb;
+  --color-text-secondary: #b2b7cc;
+  --color-text-tertiary: #9ba3bd;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+html.vesper-edition.light {
+  --color-bg: #f2f3fa;
+  --color-bg-secondary: #e7eaf5;
+  --color-bg-tertiary: #dde1ef;
+  --color-surface: #fafbff;
+  --color-border: #c6ccdf;
+  --color-text: #1d2335;
+  --color-text-secondary: #464f68;
+  --color-text-tertiary: #535c78;
+}
+.vesper-edition .hud-backdrop { display: none; }
+.vesper-edition .vesper-shell {
+  background: radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 42%), var(--color-bg);
+}
+.vesper-edition :is(.vesper-shell, [role="dialog"]):not(.jv) button:not(.jv-icon, .jv-vis-pill, .jv-mic) {
+  border-radius: 8px;
+}
+.vesper-edition .vesper-shell nav button {
+  min-height: 39px;
+  border-radius: 8px;
+  font-weight: 550;
+}
+.vesper-edition :is(.vesper-shell, [role="dialog"]) :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--vesper-accent);
+  outline-offset: 2px;
+}
+.vesper-edition :is(.vesper-shell, [role="dialog"]) :is(input, select, textarea) {
+  accent-color: var(--vesper-accent);
+}
